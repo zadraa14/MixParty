@@ -128,6 +128,18 @@ type FloatingPlayerPosition = {
 };
 
 const MIXPARTY_DEFAULT_COVER = "/branding/icon.png";
+
+// Sépare "Artiste - Titre" quand YouTube ne fournit pas l'artiste,
+// pour éviter le texte générique "Artiste MixParty".
+function songLabel(song: { title?: string; artistName?: string } | null | undefined) {
+  const title = String(song?.title || "").trim();
+  const artist = String(song?.artistName || "").trim();
+  if (artist) return { title, artist };
+  const match = title.match(/^(.+?)\s+[-–—]\s+(.+)$/);
+  if (match) return { artist: match[1].trim(), title: match[2].trim() };
+  return { title, artist: "Artiste inconnu" };
+}
+
 const MIXPARTY_CAST_APP_ID = "111703F0";
 const MIXPARTY_CAST_NAMESPACE = "urn:x-cast:fr.mixparty.display";
 
@@ -3996,18 +4008,18 @@ async function removeSong(index: number, song: Song) {
       <div className="v54-mobile-content relative z-10 mx-auto w-full min-w-0 max-w-[1600px] overflow-x-hidden px-4 py-4 pb-28 sm:px-6 sm:py-5 md:pb-5 lg:px-8 xl:px-10">
 
         <header className="v54-mobile-header mb-3 flex items-center justify-between rounded-[20px] border border-white/10 bg-black/25 px-3 py-2.5 backdrop-blur-xl md:hidden">
-          <div className="flex min-w-0 items-center gap-2.5">
+          <div className="flex min-w-0 flex-1 items-center gap-2.5">
             <img src="/branding/icon.png" alt="MixParty" className="h-10 w-10 shrink-0 object-contain" />
             <div className="min-w-0">
-              <p className="-skew-x-6 font-[family:var(--font-exo-2)] text-lg font-black tracking-[0.12em]">
+              <p className="-skew-x-6 truncate whitespace-nowrap font-[family:var(--font-exo-2)] text-lg font-black tracking-[0.12em]">
                 <span className="text-white">MIX</span><span className="bg-gradient-to-r from-purple-400 via-pink-400 to-orange-400 bg-clip-text text-transparent">PARTY</span>
               </p>
               <p className="truncate text-[11px] font-semibold text-white/35">Soirée {party.code}</p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <div className="flex items-center gap-1.5">
-              <span className="hidden min-[390px]:inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-fuchsia-300/15 bg-fuchsia-500/[0.07] px-2.5 py-1 text-[8px] font-black uppercase tracking-[.12em] text-fuchsia-200/85 shadow-[0_0_14px_rgba(236,72,153,.08)]">
+              <span className="hidden min-[430px]:inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-fuchsia-300/15 bg-fuchsia-500/[0.07] px-2.5 py-1 text-[8px] font-black uppercase tracking-[.12em] text-fuchsia-200/85 shadow-[0_0_14px_rgba(236,72,153,.08)]">
                 Inviter
                 <span className="translate-x-[1px] text-[11px] leading-none text-fuchsia-300 animate-pulse">→</span>
               </span>
@@ -4026,9 +4038,9 @@ async function removeSong(index: number, song: Song) {
             <button
               type="button"
               onClick={() => switchMobileTab("guests")}
-              className="flex items-center gap-2 rounded-full border border-emerald-400/15 bg-emerald-400/10 px-3 py-2 text-xs font-black text-emerald-300"
+              className="flex items-center gap-1.5 whitespace-nowrap rounded-full border border-emerald-400/15 bg-emerald-400/10 px-3 py-2 text-xs font-black text-emerald-300"
             >
-              <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.75)]" />
+              <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.75)]" />
               {party.participants.length} en ligne
             </button>
           </div>
@@ -4599,10 +4611,10 @@ async function removeSong(index: number, song: Song) {
 
                               <span className="min-w-0 flex-1">
                                 <span className="block truncate text-[12px] font-black text-white">
-                                  {song.title}
+                                  {songLabel(song).title}
                                 </span>
                                 <span className="mt-0.5 block truncate text-[9px] font-semibold text-white/34">
-                                  {song.artistName || "Artiste MixParty"}
+                                  {songLabel(song).artist}
                                 </span>
                               </span>
 
@@ -4886,10 +4898,10 @@ async function removeSong(index: number, song: Song) {
                         />
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-sm font-black text-white">
-                            {song.title}
+                            {songLabel(song).title}
                           </span>
                           <span className="mt-0.5 block truncate text-xs text-white/40">
-                            {song.artistName || "Artiste MixParty"}
+                            {songLabel(song).artist}
                           </span>
                         </span>
                         <span className="shrink-0 rounded-full border border-fuchsia-400/15 bg-fuchsia-500/10 px-2.5 py-1 text-xs font-black text-fuchsia-200">
@@ -4932,10 +4944,10 @@ async function removeSong(index: number, song: Song) {
 
                       <div className="min-w-0">
                         <p className="truncate font-[family:var(--font-exo-2)] text-[18px] font-black text-white">
-                          {party.currentSong.title}
+                          {songLabel(party.currentSong).title}
                         </p>
                         <p className="mt-1 truncate text-[12px] font-semibold text-white/46">
-                          {party.currentSong.artistName || "Artiste MixParty"}
+                          {songLabel(party.currentSong).artist}
                         </p>
 
                         <div className="mt-3 flex items-center gap-2">
@@ -5056,33 +5068,33 @@ async function removeSong(index: number, song: Song) {
                           />
 
                           <div className="min-w-0 overflow-hidden">
-                            <div className="flex min-w-0 items-center gap-1.5">
-                              <p className="min-w-0 flex-1 truncate text-[13px] font-black text-white">
-                                {song.title}
-                              </p>
+                            <p className="line-clamp-2 min-w-0 break-words text-[13px] font-black leading-[1.25] text-white">
+                              {songLabel(song).title}
+                            </p>
+                            <p className="mt-0.5 truncate text-[11px] font-semibold text-white/45">
+                              {songLabel(song).artist}
+                            </p>
+                            <div className="mt-1 flex min-w-0 items-center gap-1.5">
                               {isTop ? (
-                                <span className="shrink-0 rounded-md border border-pink-300/15 bg-pink-500/[0.08] px-1.5 py-0.5 text-[6px] font-black uppercase tracking-[.07em] text-pink-200">
+                                <span className="shrink-0 rounded-md border border-pink-300/20 bg-pink-500/[0.10] px-1.5 py-0.5 text-[9px] font-black uppercase tracking-[.06em] text-pink-200">
                                   Tendance 🔥
                                 </span>
                               ) : isRecent ? (
-                                <span className="shrink-0 rounded-md border border-orange-300/15 bg-orange-500/[0.08] px-1.5 py-0.5 text-[6px] font-black uppercase tracking-[.07em] text-orange-200">
+                                <span className="shrink-0 rounded-md border border-orange-300/20 bg-orange-500/[0.10] px-1.5 py-0.5 text-[9px] font-black uppercase tracking-[.06em] text-orange-200">
                                   Nouveau
                                 </span>
                               ) : null}
+                              <p className="min-w-0 truncate text-[10px] font-semibold text-white/35">
+                                Ajouté par {song.addedBy || "Invité"}
+                              </p>
                             </div>
-                            <p className="mt-0.5 truncate text-[10px] font-semibold text-white/38">
-                              {song.artistName || "Artiste MixParty"}
-                            </p>
-                            <p className="mt-1 truncate text-[8px] font-semibold text-white/24">
-                              Ajouté par {song.addedBy || "Invité"}
-                            </p>
                           </div>
 
                           <div className="flex shrink-0 flex-col items-center gap-1.5">
                             <span className="text-center text-[13px] font-black leading-none text-white">
                               {song.votes}
                             </span>
-                            <span className="text-[7px] font-bold text-white/34">votes</span>
+                            <span className="text-[9px] font-bold text-white/40">vote{Number(song.votes) > 1 ? "s" : ""}</span>
                             <button
                               type="button"
                               onClick={() => vote(originalIndex)}
@@ -5105,11 +5117,11 @@ async function removeSong(index: number, song: Song) {
                               <button
                                 type="button"
                                 onClick={() => removeSong(originalIndex, song)}
-                                className="inline-flex items-center gap-1 text-[7px] font-black uppercase tracking-[.055em] text-red-300/65 transition hover:text-red-200"
+                                className="inline-flex min-h-6 items-center gap-1 text-[9px] font-black uppercase tracking-[.04em] text-red-300/75 transition hover:text-red-200"
                                 aria-label={`Supprimer ${song.title} de la file`}
                               >
-                                <Trash2 className="h-2.5 w-2.5" />
-                                <span>Supprimer</span>
+                                <Trash2 className="h-3 w-3" />
+                                <span>Retirer</span>
                               </button>
                             ) : null}
                           </div>
@@ -5221,7 +5233,7 @@ const hasVoted = Boolean(
                         </div>
 
                         <img
-                          src={song.thumbnail}
+                          src={song.thumbnail || getSongArtwork(song)}
                           alt={song.title}
                           className="v53-queue-cover"
                         />
@@ -5234,8 +5246,8 @@ const hasVoted = Boolean(
                             </p>
                           )}
 
-                          <p className="v53-queue-title line-clamp-2 min-w-0 max-w-full break-words [overflow-wrap:anywhere]">{song.title}</p>
-                          <p className="v53-queue-artist min-w-0 max-w-full truncate">{song.artistName || "Artiste MixParty"}</p>
+                          <p className="v53-queue-title line-clamp-2 min-w-0 max-w-full break-words [overflow-wrap:anywhere]">{songLabel(song).title}</p>
+                          <p className="v53-queue-artist min-w-0 max-w-full truncate">{songLabel(song).artist}</p>
 
                           <div className="v53-queue-added min-w-0 max-w-full overflow-hidden">
                             <span className="v53-queue-avatar shrink-0">

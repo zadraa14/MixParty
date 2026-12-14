@@ -1155,7 +1155,7 @@ export default function ProfilePage() {
                   <span className="absolute -bottom-2 -right-2 grid h-12 w-12 place-items-center rounded-2xl border border-white/20 bg-gradient-to-br from-violet-600 to-fuchsia-500 shadow-xl">
                     <BadgeCheck className="h-5 w-5" />
                   </span>
-                  <div className="absolute -bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-white/10 bg-black/55 px-3 py-1 text-[9px] font-black uppercase tracking-[.16em] text-white/45 backdrop-blur-xl">
+                  <div className="absolute -bottom-5 left-1/2 hidden -translate-x-1/2 whitespace-nowrap rounded-full sm:block border border-white/10 bg-black/55 px-3 py-1 text-[9px] font-black uppercase tracking-[.16em] text-white/45 backdrop-blur-xl">
                     Cadre profil
                   </div>
                 </div>
@@ -1207,7 +1207,7 @@ export default function ProfilePage() {
             }) => (
               <article
                 key={label}
-                className={`group relative overflow-hidden rounded-[26px] border ${border} bg-[linear-gradient(145deg,rgba(255,255,255,.07),rgba(255,255,255,.025))] p-4 shadow-[0_20px_55px_rgba(0,0,0,.20)] backdrop-blur-xl transition duration-300 hover:-translate-y-1 hover:border-white/20 hover:bg-white/[0.075] sm:p-5`}
+                className={`group relative overflow-hidden rounded-[26px] border last:col-span-2 sm:last:col-span-1 ${border} bg-[linear-gradient(145deg,rgba(255,255,255,.07),rgba(255,255,255,.025))] p-4 shadow-[0_20px_55px_rgba(0,0,0,.20)] backdrop-blur-xl transition duration-300 hover:-translate-y-1 hover:border-white/20 hover:bg-white/[0.075] sm:p-5`}
               >
                 <div
                   className={`pointer-events-none absolute -right-7 -top-8 h-24 w-24 rounded-full ${glow} blur-[38px] transition duration-500 group-hover:scale-125`}
@@ -1222,7 +1222,7 @@ export default function ProfilePage() {
                   </span>
 
                   <span
-                    className={`rounded-full border px-2.5 py-1 text-[8px] font-black uppercase tracking-[.14em] ${
+                    className={`whitespace-nowrap rounded-full border px-2 py-1 text-[8px] font-black uppercase tracking-[.08em] ${
                       account && live
                         ? "border-emerald-300/15 bg-emerald-500/[0.07] text-emerald-200/80"
                         : "border-white/10 bg-white/[0.04] text-white/25"
