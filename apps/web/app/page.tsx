@@ -797,10 +797,10 @@ export default function Home() {
                 </span>
               </span>
               <span className="min-w-0 flex-1">
-                <strong className="block text-[10px] font-black leading-4">
+                <strong className="block text-[13px] font-black leading-[1.15]">
                   {creatingParty ? "Création…" : "Créer ma soirée"}
                 </strong>
-                <span className="block text-[7px] font-semibold text-white/65">Deviens le DJ</span>
+                <span className="mt-0.5 block text-[10px] font-semibold text-white/75">Deviens le DJ</span>
               </span>
               <ArrowRight className="h-3.5 w-3.5 shrink-0 text-white/75" />
             </button>
@@ -814,8 +814,8 @@ export default function Home() {
                 <UsersRound className="h-5 w-5" />
               </span>
               <span className="min-w-0 flex-1">
-                <strong className="block text-[10px] font-black leading-4">Rejoindre une soirée</strong>
-                <span className="block text-[7px] font-semibold text-white/60">Avec un code</span>
+                <strong className="block text-[13px] font-black leading-[1.15]">Rejoindre une soirée</strong>
+                <span className="mt-0.5 block text-[10px] font-semibold text-white/70">Avec un code</span>
               </span>
               <ArrowRight className="h-3.5 w-3.5 shrink-0 text-white/70" />
             </button>
@@ -832,8 +832,8 @@ export default function Home() {
                 <RotateCcw className="h-4 w-4" />
               </span>
               <span className="min-w-0 flex-1">
-                <strong className="block truncate text-[9.5px] font-black">Reprendre ma soirée</strong>
-                <span className="mt-0.5 block truncate text-[6.8px] text-white/35">
+                <strong className="block truncate text-[13px] font-black">Reprendre ma soirée</strong>
+                <span className="mt-0.5 block truncate text-[10px] text-white/50">
                   {lastParty.code} · {lastParty.role === "dj" ? "Organisateur" : "Invité"}
                 </span>
               </span>
@@ -844,9 +844,9 @@ export default function Home() {
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-emerald-300/18 bg-emerald-500/10 text-emerald-300">
                 <RotateCcw className="h-4 w-4" />
               </span>
-              <div>
-                <strong className="block text-[9.5px] font-black text-white/80">Reprendre ma soirée</strong>
-                <span className="text-[6.8px] text-white/30">Ta dernière soirée apparaîtra ici</span>
+              <div className="min-w-0">
+                <strong className="block truncate text-[13px] font-black leading-tight text-white/80">Reprendre ma soirée</strong>
+                <span className="mt-0.5 block truncate text-[10px] leading-tight text-white/40">Ta dernière soirée apparaîtra ici</span>
               </div>
             </div>
           )}
@@ -885,13 +885,13 @@ export default function Home() {
             ].map(({ Icon, title, text: featureText, card, icon }) => (
               <article
                 key={title}
-                className={`flex min-h-[96px] min-w-0 flex-col items-center justify-center rounded-[20px] border px-2.5 py-3.5 text-center ${card}`}
+                className={`flex min-h-[96px] min-w-0 flex-col items-center justify-center rounded-[20px] border px-1.5 py-3 text-center ${card}`}
               >
-                <Icon className={`mx-auto h-6 w-6 ${icon}`} />
-                <h2 className="mt-2.5 text-[8.2px] font-black leading-[1.15] text-white/90">
+                <Icon className={`mx-auto h-6 w-6 shrink-0 ${icon}`} />
+                <h2 className="mt-2 w-full break-words text-[10.5px] font-black leading-[1.15] text-white/90 [hyphens:auto]">
                   {title}
                 </h2>
-                <p className="mt-1.5 text-[6.2px] font-semibold leading-[1.3] text-white/38">
+                <p className="mt-1 w-full text-[9px] font-semibold leading-[1.25] text-white/50">
                   {featureText}
                 </p>
               </article>

@@ -1,37 +1,30 @@
 "use client";
 
-import { useEffect } from "react";
-import { useRouter, useParams } from "next/navigation";
+import { Suspense, useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import MixPartyLoader from "../../components/MixPartyLoader";
 
-export default function JoinPage() {
-
+function JoinRedirect() {
   const router = useRouter();
-  const params = useParams();
-
-  const code = params.code as string;
-
+  const searchParams = useSearchParams();
 
   useEffect(() => {
+    // /join?code=ABC123 → la soirée ; sans code → l'accueil (au lieu de rester bloqué).
+    const code = String(searchParams.get("code") || "")
+      .trim()
+      .toUpperCase()
+      .replace(/[^A-Z0-9]/g, "");
 
-    if (code) {
+    router.replace(code ? `/party/${code}` : "/");
+  }, [router, searchParams]);
 
-      router.push(`/party/${code}`);
+  return <MixPartyLoader />;
+}
 
-    }
-
-  }, [code, router]);
-
-
+export default function JoinPage() {
   return (
-
-    <main className="min-h-screen bg-[#09090B] text-white flex items-center justify-center">
-
-      <p>
-        Connexion à la soirée...
-      </p>
-
-    </main>
-
+    <Suspense fallback={<MixPartyLoader />}>
+      <JoinRedirect />
+    </Suspense>
   );
-
 }
