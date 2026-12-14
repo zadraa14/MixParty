@@ -149,3 +149,13 @@ youtube-search-cache.json
 # Base MusicBrain locale (générée automatiquement)
 apps/api/musicbrain.json
 musicbrain.json
+
+# Données de l'API MixParty (soirées, participants, comptes, caches).
+# Elles contiennent des prénoms, photos et codes d'hôte : ne jamais les publier.
+apps/api/*.json
+apps/api/*.jsonl
+!apps/api/package.json
+!apps/api/package-lock.json
+!apps/api/tsconfig.json
+__pycache__/
+*.pyc

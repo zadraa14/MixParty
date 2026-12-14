@@ -1954,7 +1954,13 @@ sourceQuery: video.sourceQuery || search.trim(),
         try {
           const startResponse = await fetch(
             `${getApiBaseUrl()}/party/${code}/next`,
-            { method: "POST" },
+            {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          creatorToken: localStorage.getItem(`mixparty_creator_${code}`) || "",
+        }),
+      },
           );
 
           const startedParty = await startResponse.json();
@@ -2070,6 +2076,7 @@ async function removeSong(index: number, song: Song) {
 
     const normalizedPlayerName = playerName.trim().toLowerCase();
     const hasAlreadyVoted =
+      Boolean(participantId && Array.isArray(votedSong.voterIds) && votedSong.voterIds.includes(participantId)) ||
       Array.isArray(votedSong.voters) &&
       votedSong.voters.some(
         (voter) => String(voter || "").trim().toLowerCase() === normalizedPlayerName,
@@ -2117,7 +2124,11 @@ async function removeSong(index: number, song: Song) {
     const response = await fetch(
       `${getApiBaseUrl()}/party/${code}/play/${index}`,
       {
-        method: "POST"
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          creatorToken: localStorage.getItem(`mixparty_creator_${code}`) || "",
+        }),
       }
     );
 
@@ -2211,6 +2222,10 @@ async function removeSong(index: number, song: Song) {
     try {
       const response = await fetch(`${getApiBaseUrl()}/party/${code}/previous`, {
         method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          creatorToken: localStorage.getItem(`mixparty_creator_${code}`) || "",
+        }),
       });
 
       const updated = await response.json();
@@ -2238,8 +2253,12 @@ async function removeSong(index: number, song: Song) {
       const response = await fetch(
         `${getApiBaseUrl()}/party/${code}/next`,
         {
-          method: "POST"
-        }
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          creatorToken: localStorage.getItem(`mixparty_creator_${code}`) || "",
+        }),
+      }
       );
 
       const updated = await response.json();
@@ -5009,13 +5028,14 @@ async function removeSong(index: number, song: Song) {
                         Boolean(creatorToken) ||
                         Boolean(song.addedById && participantId && song.addedById === participantId);
                       const hasVoted = Boolean(
-                        playerName &&
+                        (participantId && Array.isArray(song.voterIds) && song.voterIds.includes(participantId)) ||
+          (playerName &&
                           Array.isArray(song.voters) &&
                           song.voters.some(
                             (voter) =>
                               String(voter || "").trim().toLowerCase() ===
                               playerName.trim().toLowerCase(),
-                          ),
+                          )),
                       );
                       const isRecent = Date.now() - Number(song.addedAt || 0) < 10 * 60 * 1000;
                       const isTop = queueIndex === 0 && Number(song.votes || 0) > 0;
@@ -5178,13 +5198,14 @@ const canRemove =
   );
 
 const hasVoted = Boolean(
-  playerName &&
+  (participantId && Array.isArray(song.voterIds) && song.voterIds.includes(participantId)) ||
+          (playerName &&
     Array.isArray(song.voters) &&
     song.voters.some(
       (voter) =>
         String(voter || "").trim().toLowerCase() ===
         playerName.trim().toLowerCase(),
-    ),
+    )),
 );
                     return (
                       <div

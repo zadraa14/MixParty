@@ -3088,11 +3088,26 @@ function toPublicParty(party: Party) {
   return publicParty;
 }
 
+function partyRoom(code: string) {
+  return `party:${String(code || "").toUpperCase()}`;
+}
+
+// Vérifie que la requête vient bien de l'hôte de la soirée (créateur).
+function hasCreatorAccess(req: any, party: Party) {
+  const provided = String(
+    req.body?.creatorToken ||
+    req.headers?.["x-mixparty-creator-token"] ||
+    ""
+  ).trim();
+  return Boolean(provided && provided === party.creatorToken);
+}
+
 function updateParty(party:Party) {
   party.lastActivityAt = Date.now();
   pruneOfflineParticipants(party);
   saveParties();
-  io.emit("party_updated", toPublicParty(party));
+  // Diffusé uniquement aux appareils connectés à CETTE soirée.
+  io.to(partyRoom(party.code)).emit("party_updated", toPublicParty(party));
 }
 
 
@@ -4781,7 +4796,17 @@ console.log("Résultat includes :", song.voters.includes(name));
 
 
 
-  if(song.voters.includes(name)){
+  if (!participantId) {
+    return res.status(400).json({
+      error: "Participant inconnu : recharge la page de la soirée",
+    });
+  }
+
+  if (!Array.isArray(song.voterIds)) song.voterIds = [];
+
+  // Un vote par appareil (participantId) ET par prénom :
+  // changer de prénom ne permet plus de revoter.
+  if(song.voterIds.includes(participantId) || song.voters.includes(name)){
 
     return res.status(400).json({
       error:"Tu as déj�  voté pour cette chanson"
@@ -4792,7 +4817,6 @@ console.log("Résultat includes :", song.voters.includes(name));
 
 
   song.voters.push(name);
-  if (!Array.isArray(song.voterIds)) song.voterIds = [];
   song.voterIds.push(participantId);
 
   song.votes++;
@@ -4862,15 +4886,23 @@ app.post("/party/:code/song/:index/downvote", (req, res) => {
   if (!song) return res.status(404).json({ error: "Chanson introuvable" });
 
   const name = String(req.body.name || "").trim().toLowerCase();
-  if (!name) return res.status(400).json({ error: "Nom obligatoire" });
+  const participantId = String(req.body.participantId || "").trim();
+  if (!name && !participantId) return res.status(400).json({ error: "Nom obligatoire" });
+  if (!Array.isArray(song.voterIds)) song.voterIds = [];
 
-  const voterIndex = song.voters.indexOf(name);
+  // On retrouve le vote par appareil en priorité, puis par prénom (anciens votes).
+  const idIndex = participantId ? song.voterIds.indexOf(participantId) : -1;
+  let voterIndex = idIndex;
+  if (voterIndex < 0 && name) voterIndex = song.voters.indexOf(name);
   if (voterIndex < 0) {
     return res.status(400).json({ error: "Tu n’as pas encore voté pour cette chanson" });
   }
 
-  song.voters.splice(voterIndex, 1);
-  if (Array.isArray(song.voterIds) && voterIndex < song.voterIds.length) {
+  const nameIndex = name && song.voters.indexOf(name) >= 0 ? song.voters.indexOf(name) : voterIndex;
+  if (nameIndex < song.voters.length) song.voters.splice(nameIndex, 1);
+  if (idIndex >= 0) {
+    song.voterIds.splice(idIndex, 1);
+  } else if (voterIndex < song.voterIds.length) {
     song.voterIds.splice(voterIndex, 1);
   }
   song.votes = Math.max(0, Number(song.votes || 0) - 1);
@@ -4976,6 +5008,9 @@ app.delete("/party/:code/song/:index", (req, res) => {
 app.post("/party/:code/reorder", (req, res) => {
   const party = findParty(req.params.code);
   if (!party) return res.status(404).json({ error: "Soirée introuvable" });
+  if (!hasCreatorAccess(req, party)) {
+    return res.status(403).json({ error: "Action réservée à l’hôte de la soirée" });
+  }
 
   const orderedIds = Array.isArray(req.body.videoIds)
     ? req.body.videoIds.map(String)
@@ -5123,7 +5158,7 @@ app.post("/party/:code/end", (req, res) => {
   playbackTelemetry.delete(party.code);
   parties = parties.filter((item) => item.code !== party.code);
   saveParties();
-  io.emit("party_ended", { code: party.code });
+  io.to(partyRoom(party.code)).emit("party_ended", { code: party.code });
 
   return res.json({
     ok: true,
@@ -5150,6 +5185,10 @@ app.post("/party/:code/play/:index",(req,res)=>{
       error:"Soirée introuvable"
     });
 
+  }
+
+  if (!hasCreatorAccess(req, party)) {
+    return res.status(403).json({ error: "Action réservée à l’hôte de la soirée" });
   }
 
 
@@ -5251,6 +5290,12 @@ app.post("/party/:code/next",(req,res)=>{
     party.history = [];
   }
 
+
+  // Un invité peut seulement lancer la toute première musique
+  // (quand rien ne joue). Passer un morceau en cours est réservé à l'hôte.
+  if (party.currentSong && !hasCreatorAccess(req, party)) {
+    return res.status(403).json({ error: "Action réservée à l’hôte de la soirée" });
+  }
 
   const previousSong = party.currentSong;
   if (previousSong) finalizePlayback(party, "dj_skip");
@@ -5436,6 +5481,10 @@ app.post("/party/:code/previous", (req, res) => {
     return res.status(404).json({ error: "Soirée introuvable" });
   }
 
+  if (!hasCreatorAccess(req, party)) {
+    return res.status(403).json({ error: "Action réservée à l’hôte de la soirée" });
+  }
+
   if (!party.history?.length) {
     return res.status(400).json({ error: "Aucun morceau précédent" });
   }
@@ -5473,7 +5522,7 @@ io.on("connection",(socket)=>{
     const code = String(rawCode || "").toUpperCase();
     if (!code) return;
 
-    socket.join(`party:${code}`);
+    socket.join(partyRoom(code));
 
     const party = findParty(code);
     const isCreator = Boolean(
